@@ -41,7 +41,6 @@ use helix_view::{
     theme::Color,
     DocumentId, Editor, Theme, ViewId,
 };
-use std::sync::{LazyLock, OnceLock};
 use serde_json::Value;
 use steel::{
     compiler::modules::steel_home,
@@ -66,7 +65,7 @@ use std::{
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
-        Mutex, MutexGuard, RwLock, RwLockReadGuard, Weak,
+        LazyLock, Mutex, MutexGuard, OnceLock, RwLock, RwLockReadGuard, Weak,
     },
     time::{Duration, Instant, SystemTime},
 };
@@ -1548,7 +1547,6 @@ fn load_editor_api(engine: &mut Engine, generate_sources: bool) {
 
                 let x = doc_mut!(cx.editor, &doc);
                 let view = view_mut!(cx.editor, view_ids[0]);
-                view.sync_changes(x);
 
                 let trust_full = cx
                     .editor
@@ -1563,7 +1561,6 @@ fn load_editor_api(engine: &mut Engine, generate_sources: bool) {
                 for view_id in view_ids {
                     let view = view_mut!(cx.editor, view_id);
                     if view.doc == doc {
-                        view.sync_changes(x);
                         view.ensure_cursor_in_view(x, scrolloff);
                     }
                 }
